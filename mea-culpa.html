@@ -312,7 +312,7 @@
           </div>
         </div>
       </div>
-        <div class="videos-row">
+        <div class="videos-row three">
           <figure class="video">
             <a class="video-frame" href="https://vimeo.com/405927791" data-vimeo="405927791" aria-label="Watch Causa No. 1 – 1989. Nosotros los acusados aquí on Vimeo"><img src="img/video-nosotros.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="label">Vimeo</span></a>
             <figcaption><p class="title-card" style="font-size:1.25rem">Causa No. 1 – 1989. <em>Nosotros los acusados aquí</em></p><p class="meta">Antonio de la Guardia y Font · 1 min 55 s · 2019</p></figcaption>
@@ -320,6 +320,10 @@
           <figure class="video">
             <a class="video-frame" href="https://vimeo.com/940137960" data-vimeo="940137960" aria-label="Watch Causa No. 1 – 1989. Es un mecanismo on Vimeo"><img src="img/video-mecanismo.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"></span><span class="label">Vimeo</span></a>
             <figcaption><p class="title-card" style="font-size:1.25rem">Causa No. 1 – 1989. <em>Es un mecanismo</em></p><p class="meta">Ruiz Poo · 1 min 11 s · 2019</p></figcaption>
+          </figure>
+          <figure class="video">
+            <a class="video-frame" href="https://www.youtube.com/watch?v=6ZnTVu2LScQ" data-youtube="6ZnTVu2LScQ" aria-label="Watch the Diario de Cuba interview with Hamlet Lavastida on YouTube"><img src="img/video-diario-de-cuba.jpg" alt="Hamlet Lavastida speaking to the camera in front of a Cuban flag" loading="lazy"><span class="play" aria-hidden="true"></span><span class="label">YouTube</span></a>
+            <figcaption><p class="title-card" style="font-size:1.25rem"><span lang="en">Interview: Hamlet Lavastida on <em>Mea Culpa</em></span><span lang="es">Entrevista: Hamlet Lavastida sobre <em>Mea Culpa</em></span></p><p class="meta">Diario de Cuba · <span lang="en">Nov 2026 · In Spanish</span><span lang="es">nov 2026 · En español</span></p></figcaption>
           </figure>
         </div>
     </div>
@@ -333,6 +337,7 @@
         <a class='more' href='/press'><span lang="en">See all press</span><span lang="es">Ver toda la prensa</span> <span aria-hidden="true">→</span></a>
       </div>
       <ul class="mc-press">
+        <li><a href="https://diariodecuba.com/cultura/1795474680_69993.html"><span class="label"><em>Diario de Cuba</em> · <span lang="en">Video interview · 23 Nov 2026</span><span lang="es">Entrevista en video · 23 nov 2026</span></span><span class="title-card"><span lang="en">Hamlet Lavastida: ‘Mea culpa’ and self-incrimination as a form of power in Cuba</span><span lang="es">Hamlet Lavastida: ‘Mea culpa’ y la autoinculpación como forma de poder en Cuba</span></span></a></li>
         <li><a href="https://www.14ymedio.com/cuba/migracion/alemania-da-estatus-refugiado-artista_1_1133484.html"><span class="label"><em>14ymedio</em> · <span lang="en">19 Nov 2026</span><span lang="es">19 nov 2026</span></span><span class="title-card"><span lang="en">Germany gives Cuban visual artist Hamlet Lavastida refugee status</span><span lang="es">Alemania da el estatus de refugiado al artista visual cubano Hamlet Lavastida</span></span></a></li>
         <li><a href="https://www.14ymedio.com/cartelera/hamlet-lavastida-mea-culpa-galeria-25-merida_1_1133143.html"><span class="label"><em>14ymedio</em> · <span lang="en">13 Nov 2026</span><span lang="es">13 nov 2026</span></span><span class="title-card"><span lang="en">Hamlet Lavastida presents ‘Mea Culpa’, a reflection on forced confessions</span><span lang="es">Hamlet Lavastida presenta ‘Mea Culpa’, una reflexión sobre las confesiones forzadas</span></span></a></li>
       </ul>
@@ -412,6 +417,19 @@ document.querySelectorAll('.video-frame[data-vimeo]').forEach(function (a) {
     var f = document.createElement('iframe');
     f.src = 'https://player.vimeo.com/video/' + a.getAttribute('data-vimeo') + '?autoplay=1&title=0&byline=0&portrait=0';
     f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+    f.title = a.getAttribute('aria-label') || 'Video';
+    a.replaceWith(f);
+  });
+});
+</script>
+<script>
+document.querySelectorAll('.video-frame[data-youtube]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-youtube') + '?autoplay=1&rel=0';
+    f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
     f.title = a.getAttribute('aria-label') || 'Video';
     a.replaceWith(f);
   });

@@ -453,3 +453,8 @@ body.g25-signup-open { overflow: hidden; }
 .release-btn { display: inline-block; background: var(--fg); color: var(--bg); padding: 14px 22px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
 .release-btn:hover { background: var(--accent); color: #fff; }
 .release + .exhibit-head { border-top: 1px solid var(--rule); }
+
+/* Interview video: third in the video row, and on the press page */
+@media (min-width: 981px) { .videos-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.press-media .video-frame img { height: 100%; }
+.video-frame[data-youtube] .play { left: auto; top: auto; right: 18px; bottom: 16px; margin: 0; }

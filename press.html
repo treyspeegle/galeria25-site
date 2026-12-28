@@ -62,6 +62,17 @@
     <div class="wrap press-list">
 
       <article class="press-item">
+        <figure class="press-media video"><a class="video-frame" href="https://www.youtube.com/watch?v=6ZnTVu2LScQ" data-youtube="6ZnTVu2LScQ" aria-label="Watch the Diario de Cuba interview with Hamlet Lavastida on YouTube"><img src="img/video-diario-de-cuba.jpg" alt="Hamlet Lavastida speaking to the camera in front of a Cuban flag" loading="lazy"><span class="play" aria-hidden="true"></span><span class="label">YouTube</span></a></figure>
+        <div class="press-text">
+          <p class="label"><span lang="en">Video interview</span><span lang="es">Entrevista en video</span> · <em>Diario de Cuba</em></p>
+          <h2 class="title-card"><span lang="en">Hamlet Lavastida: ‘Mea culpa’ and self-incrimination as a form of power in Cuba</span><span lang="es">Hamlet Lavastida: ‘Mea culpa’ y la autoinculpación como forma de poder en Cuba</span></h2>
+          <p class="meta"><span lang="en">23 November 2026 · In Spanish</span><span lang="es">23 de noviembre de 2026 · En español</span></p>
+          <p><span lang="en">Hamlet Lavastida talks to Diario de Cuba about the self-incriminating documents behind <em>Mea Culpa</em> at Galería 25, and about banishment and exile.</span><span lang="es">Hamlet Lavastida conversa con Diario de Cuba sobre los documentos de autoinculpación que dan origen a <em>Mea Culpa</em>, en Galería 25, y sobre el destierro y el exilio.</span></p>
+          <p><a class="more" href="https://diariodecuba.com/cultura/1795474680_69993.html"><span lang="en">See it on Diario de Cuba</span><span lang="es">Ver en Diario de Cuba</span> <span aria-hidden="true">→</span></a></p>
+        </div>
+      </article>
+
+      <article class="press-item">
         <figure class="press-media"><img src="img/press-14ymedio-refugio.jpg" alt="Hamlet Lavastida standing in front of two high-rise buildings in Nuremberg, Germany" width="1680" height="945" loading="lazy"></figure>
         <div class="press-text">
           <p class="label"><span lang="en">Interview</span><span lang="es">Entrevista</span> · <em>14ymedio</em></p>
@@ -149,6 +160,19 @@
   setLang(saved);
   document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); }); });
 })();
+</script>
+<script>
+document.querySelectorAll('.video-frame[data-youtube]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-youtube') + '?autoplay=1&rel=0';
+    f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.title = a.getAttribute('aria-label') || 'Video';
+    a.replaceWith(f);
+  });
+});
 </script>
 <div class="g25-signup" id="g25-signup" hidden role="dialog" aria-modal="true" aria-labelledby="g25-signup-title">
   <div class="g25-signup-box">

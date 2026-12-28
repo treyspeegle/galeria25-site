@@ -442,3 +442,10 @@ body.g25-signup-open { overflow: hidden; }
 .bienal-band { --way: #6df7c2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bienal-band { --way: #6df7c2; } }
 .bienal-band .facts dt { color: #161616; opacity: .7; }
+
+/* Press release on the home page */
+.release .split-media { align-self: start; position: sticky; top: var(--stack-l); }
+.release .split-media img { width: 100%; height: auto; display: block; }
+.release .split-text { align-self: start; }
+.release .release-flag { color: var(--accent); font-weight: 600; }
+@media (max-width: 980px) { .release .split-media { position: static; } }

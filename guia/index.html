@@ -268,7 +268,6 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h2>Week Of Art Yucatán, Day By Day</h2>
   <p class="lede" style="margin:10px 0 6px">Mérida's art week is back for its second edition, January 26–31, 2027. Fifteen galleries and independent spaces open new shows across the city, from Centro to Itzimná to Sac Chich, with talks, music, film and performances. It all overlaps with the Bienal de Yucatán, on through February 28.</p>
   <p style="margin:0 0 6px"><b>Taking part:</b> 54 Gallery · ADN Galería · Casa Escuela · Casa Lo'ol · ESAY · Galería 25 · Galería Secreta · Galería Urbana · La Concordia · Lux Perpetua · Proyecto Arte · Pujuy / Forever Emergente · Sijil Galería · Silvestre Café Galería · Terreno Baldío</p>
-  <p class="note">Galería 25 picks for each day go here once the WAY program is out.</p>
   <figure style="margin:14px 0 4px"><img src="img/way-day-27.jpg" width="900" height="1200" alt="A black wooden sandwich board with the WAY lettering cut out to show bare plywood, leaning against a concrete wall, with the WAY27 logo on the wall" style="display:block;width:100%;max-width:340px;height:auto;border-radius:10px" loading="lazy"><figcaption class="note" style="margin-top:6px">Look for WAY signs around Mérida…</figcaption></figure>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="wayday" id="wayday" role="tabpanel"></div>
@@ -409,12 +408,12 @@ const day=[
 const sampleKeys=day.filter(s=>s.k).map(s=>s.k);let dayKeys=sampleKeys,routeName="";
 
 const way=[
- {d:"Tue 26",n:"Week of Art Yucatán begins",b:"Galería 25 picks for the first night go here."},
- {d:"Wed 27",n:"Mas Flores opens at Galería 25",b:"New paintings by Trey Speegle. Opening at Galería 25, Calle 25 #500, Jesús Carranza. More picks for the day go here.",g:true},
- {d:"Thu 28",n:"Bienal and WAY day",b:"Try the Bienal in Centro day above, plus WAY picks to come."},
- {d:"Fri 29",n:"WAY day",b:"Galería 25 picks go here."},
+ {d:"Tue 26",n:"Week of Art Yucatán begins",b:""},
+ {d:"Wed 27",n:"Mas Flores opens at Galería 25",b:"New paintings by Trey Speegle. Opening at Galería 25, Calle 25 #500, Jesús Carranza.",g:true},
+ {d:"Thu 28",n:"Bienal and WAY day",b:"Try the Bienal in Centro day above."},
+ {d:"Fri 29",n:"WAY day",b:""},
  {d:"Sat 30",n:"Gallery tour day",b:"A special activation at Galería 25 (details to come), plus WAY gallery picks.",g:true},
- {d:"Sun 31",n:"Last day of WAY",b:"Galería 25 picks go here."}];
+ {d:"Sun 31",n:"Last day of WAY",b:""}];
 
 const key=document.getElementById("key");
 const kbtn=c=>`<li><button aria-pressed="${ESS.has(c.id)}" data-c="${c.id}"><span class="sw" style="background:${c.c};${c.dark?"color:#151515":""}">${c.l}</span>${esc(c.name)}<span class="n">${P.filter(p=>inCat(p,c.id)).length||"soon"}</span></button></li>`;
@@ -723,7 +722,7 @@ document.getElementById("pcount").addEventListener("click",e=>{if(e.target.close
 renderTrip();
 
 const tabs=document.getElementById("tabs"),panel=document.getElementById("wayday");
-function showDay(i){[...tabs.children].forEach((b,j)=>b.setAttribute("aria-selected",i===j));const w=way[i];panel.innerHTML=`<h3>${esc(w.n)}</h3><p>${esc(w.b)}</p>${w.g?`<p><span class="tag" style="background:var(--c3);margin:0">1 · Galleries &amp; Art Venues</span></p>`:""}`;}
+function showDay(i){[...tabs.children].forEach((b,j)=>b.setAttribute("aria-selected",i===j));const w=way[i];panel.innerHTML=`<h3>${esc(w.n)}</h3>${w.b?`<p>${esc(w.b)}</p>`:""}${w.g?`<p><span class="tag" style="background:var(--c3);margin:0">1 · Galleries &amp; Art Venues</span></p>`:""}<p>Full schedule coming soon. Check their <a href="https://way.com.mx/en/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">website</a> and <a href="https://www.instagram.com/way.com.mx/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Instagram</a> for updates.</p>`;}
 tabs.innerHTML=way.map(w=>`<button role="tab" aria-selected="false">${w.d.split(" ")[0]}<small>Jan ${w.d.split(" ")[1]}</small></button>`).join("");
 [...tabs.children].forEach((b,i)=>b.addEventListener("click",()=>showDay(i)));
 showDay(1);

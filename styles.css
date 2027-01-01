@@ -459,9 +459,11 @@ body.g25-signup-open { overflow: hidden; }
 .press-media .video-frame img { height: 100%; }
 .video-frame[data-youtube] .play { left: auto; top: auto; right: 18px; bottom: 16px; margin: 0; }
 
-/* ---------- link to the guide: a button, set apart from the gallery's own menu ---------- */
-.guide-btn { flex: none; margin-left: auto; padding: 10px 18px; border-radius: 999px; background: #c8102e; color: #fff; font: 600 0.875rem/1.2 var(--sans); text-decoration: none; white-space: nowrap; }
-.guide-btn:hover { background: #a30d25; color: #fff; }
+/* ---------- link to the guide: its small round logo and a quiet label ----------
+   Stand-in logo; to replace it, swap img/arte-logo-yucatan.svg */
+.guide-btn { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font: 500 0.8125rem/1.2 var(--sans); text-decoration: none; white-space: nowrap; }
+.guide-btn img { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 1px var(--rule); }
+.guide-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .guide-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 @media (min-width: 981px) {
   .site-header .wrap { flex-wrap: nowrap; gap: 20px; }

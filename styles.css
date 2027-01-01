@@ -459,11 +459,12 @@ body.g25-signup-open { overflow: hidden; }
 .press-media .video-frame img { height: 100%; }
 .video-frame[data-youtube] .play { left: auto; top: auto; right: 18px; bottom: 16px; margin: 0; }
 
-/* ---------- link to the guide: its small round logo and a quiet label ----------
-   Stand-in logo; to replace it, swap img/arte-logo-yucatan.svg */
-.guide-btn { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font: 500 0.8125rem/1.2 var(--sans); text-decoration: none; white-space: nowrap; }
-.guide-btn img { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 1px var(--rule); }
-.guide-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+/* ---------- link to the guide: its round logo is the button, the same size as the gallery's ----------
+   Stand-in logo; to replace it, swap img/arte-logo-yucatan.svg. The words stay for screen readers. */
+.guide-btn { flex: none; margin-left: auto; position: relative; display: block; border-radius: 50%; }
+.guide-btn img { display: block; width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 0 0 1px var(--rule); }
+.guide-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.guide-btn:hover img { box-shadow: 0 0 0 2px var(--fg); }
 .guide-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 @media (min-width: 981px) {
   .site-header .wrap { flex-wrap: nowrap; gap: 20px; }
@@ -472,3 +473,4 @@ body.g25-signup-open { overflow: hidden; }
   .site-header .langs { margin-left: 0; }
 }
 @media (max-width: 980px) { .site-header .guide-btn { order: 1; } .site-header .nav { order: 2; width: 100%; } }
+@media (max-width: 720px) { .guide-btn img { width: 48px; height: 48px; } }

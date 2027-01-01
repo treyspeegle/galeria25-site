@@ -1,3 +1,5 @@
 /textos       /mea-culpa  301
 /textos/      /mea-culpa  301
 /textos.html  /mea-culpa  301
+/guia    https://artebythenumbers.com/yucatan/         301!
+/guia/*  https://artebythenumbers.com/yucatan/:splat   301!

@@ -417,8 +417,8 @@ const day=[
  {leg:"Walk about 10 min"},
  {t:"9:30",k:"plancha",d:"End the day with a walk in the park."}];
 const sampleKeys=day.filter(s=>s.k).map(s=>s.k);
-// the trip planner's own example: a first day in Mérida that works all year (Tuesday to Saturday: the museum closes Mondays, La Sala closes Sundays)
-const firstDay=["plazagrande","pop","sala","ramiro","canton","tho","oliva","plancha","lagarto"],firstWhen=["9 am","9:30 am · Breakfast","11 am · Gallery","12 noon · Lunch","1:30 pm · Museum","3 pm · Shopping","7 pm · Dinner","8:30 pm · Walk the park","9:30 pm · Drinks"];
+// the trip planner's own example: a first day in Mérida that works all year (Tuesday to Friday: the museum and Ramiro close Mondays, the galleries close Sundays and early on Saturdays)
+const firstDay=["plazagrande","pop","urbana","nahualli","soho","sala","ramiro","canton","tho","oliva","plancha","lagarto"],firstWhen=["9 am","9:30 am · Breakfast","11 am · Galleries on Calle 60","Galleries on Calle 60","Galleries on Calle 60","Galleries on Calle 60","12:30 pm · Lunch","2 pm · Museum","3:30 pm · Shopping","7 pm · Dinner","8:30 pm · Walk the park","9:30 pm · Drinks"];
 let dayKeys=sampleKeys,routeName="";
 
 const way=[

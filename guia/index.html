@@ -609,14 +609,16 @@ const enc=t=>"trip="+[t.start||"-",...t.d.map(d=>d.join("."))].join("~")+(t.stay
 function dec(h){const m=/^#?trip=(.+)$/.exec(h||"");if(!m)return null;let x;try{x=decodeURIComponent(m[1]).split("~");}catch(_){return null;}const seen=new Set(),ok=a=>a.split(".").filter(k=>Object.hasOwn(byK,k)&&canTrip(byK[k])&&!seen.has(k)&&seen.add(k));
  const st=x.shift(),stay=x.filter(q=>q[0]==="!").flatMap(q=>ok(q.slice(1))),d=x.filter(q=>q[0]!=="!").slice(0,5).map(ok);if(!d.length)return null;
  return{n:d.length,start:/^\d{4}-\d\d-\d\d$/.test(st)&&!isNaN(new Date(st+"T12:00:00"))?st:"",d,stay,hand:true};}
-// the first version of the example day, saved by a few visitors on Jan 1, 2027: swap in the new one
-const oldFirst=["msantiago.plazagrande.kixoco.canton.planchafc.tho.pich.neg.lagarto","msantiago.tho.canton.planchafc.kixoco.plazagrande.pich.lagarto"];
-const TK="g25-guide-trip",tget=()=>{try{const v=JSON.parse(localStorage.getItem(TK));const t=v&&dec(v.t);if(t){t.hand=!!v.hand;if(oldFirst.includes(t.d.flat().join(".")))t.d=[[...firstDay]],t.n=1;}return t;}catch(_){return null;}};
+// earlier versions of this page saved their example days as if they were the visitor's own trip (the Bienal day until Jan 1, 2027): an unedited copy is not theirs
+const oldDays=["ccm.bib.peon.cav.oliva.pich.mica.plancha","ccm.bib.peon.marlin.cav.pich.mica.plancha","ccm.bib.peon.cav.oliva.pich.mica","ccm.bib.peon.marlin.cav.pich.mica","ccm.bib.peon.marlin.cav.olimpo.pich.mica","msantiago.plazagrande.kixoco.canton.planchafc.tho.pich.neg.lagarto","msantiago.tho.canton.planchafc.kixoco.plazagrande.pich.lagarto",firstDay.join("."),firstDay.filter(k=>k!=="palaciog").join(".")].map(x=>x.split(".").sort().join("."));
+const isOld=t=>!t.start&&!t.stay.length&&oldDays.includes(t.d.flat().sort().join("."));
+const TK="g25-guide-trip",tget=()=>{try{const v=JSON.parse(localStorage.getItem(TK));const t=v&&dec(v.t);if(t&&isOld(t))return null;if(t)t.hand=!!v.hand;return t;}catch(_){return null;}};
 const tsave=()=>{if(shared)return;try{localStorage.setItem(TK,JSON.stringify({t:enc(T),hand:T.hand}));}catch(_){}};
 {const h=dec(location.hash),mine=tget();if(h&&tAll(h).length&&(!mine||enc(mine)!==enc(h))){shared={mine};T=h;}else if(mine)T=mine;}
 // the sample days shown until someone starts a trip of their own (demo is never saved)
 const DEMO={first:{n:"Day One in Centro",d:firstDay,p:"One way to spend a day, not the only way. It’s a lot, but you’ll cover a good part of Centro, and it’s a good way to do that if you only have a couple of days here. Best Tuesday to Friday."}};
-let demo=tAll(T).length?null:"first",tDay=0,dots=false;
+// Day One in Centro always opens first; a saved trip has its own tab beside it
+let demo=shared?null:"first",tDay=0,dots=false;
 const inTrip=k=>tAll(T).includes(k);
 function own(){if(shared){shared=null;if(location.hash.startsWith("#trip="))history.replaceState(null,"",location.pathname);}}
 function tset(){own();tsave();if(tAll(T).length)demo=null;renderTrip();}
@@ -639,7 +641,7 @@ const gRoute=d=>{const q=d.map(k=>byK[k]),pt=p=>p.la+","+p.lo;if(q.length<2)retu
 function renderTrip(){
  const mineN=tAll(T).length,c=demo?1:mineN,$=id=>document.getElementById(id),days=demo?[DEMO[demo].d]:T.d;
  $("ttabs").hidden=!!shared||!mineN&&!!demo;
- $("ttabs").innerHTML=(mineN||!demo?[["","My trip"]]:[]).concat(Object.entries(DEMO).map(([k,x])=>[k,x.n])).map(([k,n])=>`<button type="button" data-t="demo" data-k="${k}" aria-pressed="${(demo||"")===k}">${n}</button>`).join("");
+ $("ttabs").innerHTML=Object.entries(DEMO).map(([k,x])=>[k,x.n]).concat(mineN||!demo?[["","My trip"]]:[]).map(([k,n])=>`<button type="button" data-t="demo" data-k="${k}" aria-pressed="${(demo||"")===k}">${n}</button>`).join("");
  if(!days[tDay]||!days[tDay].length)tDay=Math.max(0,days.findIndex(d=>d.length));
  $("tintro").innerHTML=demo?`<h3>${DEMO[demo].n}</h3><p>${DEMO[demo].p}</p>`:`<h3>${shared?"Shared trip":"My trip"}</h3>`+(T.n>1&&mineN?`<div class="ttabs" role="group" aria-label="Day on the map">${T.d.map((_,i)=>`<button type="button" data-t="day" data-i="${i}" aria-pressed="${i===tDay}">Day ${i+1}</button>`).join("")}</div>`:"");
  $("tpick").hidden=!demo;$("tadd").hidden=!!demo||!!shared;$("tbar").hidden=!!demo;
@@ -684,6 +686,7 @@ document.getElementById("trip").addEventListener("click",async e=>{const b=e.tar
  else if(t==="share"){const u=location.origin+location.pathname+"#"+enc(T);if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:"My Mérida trip",url:u});return;}catch(x){if(x.name==="AbortError")return;}}
   try{await navigator.clipboard.writeText(u);tsay("Link copied. Anyone who opens it sees this trip.");}catch(_){tsay(`Copy this link: <a href="${esc(u)}">${esc(u)}</a>`);}}
 });
+document.getElementById("tpill").addEventListener("click",()=>{if(demo){demo=null;renderTrip();}});
 new IntersectionObserver(e=>{const p=document.getElementById("tpill"),v=e[0].isIntersecting;p.style.opacity=v?0:1;p.style.pointerEvents=v?"none":"";p.tabIndex=v?-1:0;}).observe(document.getElementById("trip"));
 addEventListener("hashchange",()=>{const h=dec(location.hash);if(h&&tAll(h).length){shared={mine:tget()};T=h;demo=null;renderTrip();}});
 if(shared)addEventListener("load",()=>document.getElementById("trip").scrollIntoView());

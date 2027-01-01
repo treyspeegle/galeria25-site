@@ -460,7 +460,7 @@ body.g25-signup-open { overflow: hidden; }
 .video-frame[data-youtube] .play { left: auto; top: auto; right: 18px; bottom: 16px; margin: 0; }
 
 /* ---------- link to the guide: its round logo is the button, the same size as the gallery's ----------
-   Stand-in logo; to replace it, swap img/arte-logo-yucatan.svg. The words stay for screen readers. */
+   Trey's logo; to replace it, swap img/arte-logo-yucatan.svg. The words stay for screen readers. */
 .guide-btn { flex: none; margin-left: auto; position: relative; display: block; border-radius: 50%; }
 .guide-btn img { display: block; width: 56px; height: 56px; border-radius: 50%; box-shadow: 0 0 0 1px var(--rule); }
 .guide-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

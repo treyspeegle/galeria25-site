@@ -561,7 +561,9 @@ const enc=t=>"trip="+[t.start||"-",...t.d.map(d=>d.join("."))].join("~")+(t.stay
 function dec(h){const m=/^#?trip=(.+)$/.exec(h||"");if(!m)return null;let x;try{x=decodeURIComponent(m[1]).split("~");}catch(_){return null;}const seen=new Set(),ok=a=>a.split(".").filter(k=>Object.hasOwn(byK,k)&&canTrip(byK[k])&&!seen.has(k)&&seen.add(k));
  const st=x.shift(),stay=x.filter(q=>q[0]==="!").flatMap(q=>ok(q.slice(1))),d=x.filter(q=>q[0]!=="!").slice(0,5).map(ok);if(!d.length)return null;
  return{n:d.length,start:/^\d{4}-\d\d-\d\d$/.test(st)&&!isNaN(new Date(st+"T12:00:00"))?st:"",d,stay,hand:true};}
-const TK="g25-guide-trip",tget=()=>{try{const v=JSON.parse(localStorage.getItem(TK));const t=v&&dec(v.t);if(t)t.hand=!!v.hand;return t;}catch(_){return null;}};
+// the first version of the example day, saved by a few visitors on Jan 1, 2027: swap in the new order
+const oldFirst="msantiago.plazagrande.kixoco.canton.planchafc.tho.pich.neg.lagarto";
+const TK="g25-guide-trip",tget=()=>{try{const v=JSON.parse(localStorage.getItem(TK));const t=v&&dec(v.t);if(t){t.hand=!!v.hand;if(t.d.flat().join(".")===oldFirst)t.d=[[...firstDay]],t.n=1;}return t;}catch(_){return null;}};
 const tsave=()=>{if(shared)return;try{localStorage.setItem(TK,JSON.stringify({t:enc(T),hand:T.hand}));}catch(_){}};
 {const h=dec(location.hash),mine=tget();if(h&&tAll(h).length&&(!mine||enc(mine)!==enc(h))){shared={mine};T=h;}else if(mine)T=mine;}
 const inTrip=k=>tAll(T).includes(k);

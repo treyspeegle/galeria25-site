@@ -955,10 +955,13 @@ document.getElementById("gal").addEventListener("click",e=>{const b=e.target.clo
 GD.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(e.target===GD||b&&b.dataset.g==="x")return GD.close();if(!b)return;
  if(galPin){galPin.remove();galPin=null;}
  if(b.dataset.f){const g=GAL.find(x=>x.f===b.dataset.f),i=g.x;galFrom=null;GD.close();if(route)showRoute(null);if(i.la&&G){const el=document.createElement("div");el.className="galpin";el.textContent=g.n;galPin=new ML.Marker({element:el,anchor:"bottom"}).setLngLat([i.lo,i.la]).addTo(G);G.easeTo({center:[i.lo,i.la],zoom:16,duration:700});}document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"});return;}
- const p=byK[b.dataset.k];galFrom=null;GD.close();if(route)showRoute(null);if(food&&!vis(p))setFood(null);if(!vis(p)){on.add(p.cat);const kb=document.querySelector(`#key button[data-c="${p.cat}"]`);kb&&kb.setAttribute("aria-pressed","true");presetState();}
- pick(p.k);if(G)G.easeTo({center:[p.lo,p.la],zoom:p.far?10.5:15.5,duration:700});document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"});});
+ galFrom=null;GD.close();showPlace(b.dataset.k);});
 GD.addEventListener("close",()=>{galFrom&&galFrom.focus({preventScroll:true});});
-const ro=new ResizeObserver(draw);ro.observe(svg);renderList();startReal();
+// one place, opened on the map; also from a link ending in #place=key
+function showPlace(k,jump){const p=byK[k];if(route)showRoute(null);if(food&&!vis(p))setFood(null);if(!vis(p)){on.add(p.cat);const kb=document.querySelector(`#key button[data-c="${p.cat}"]`);kb&&kb.setAttribute("aria-pressed","true");presetState();}
+ pick(p.k);if(G&&p.la)G.easeTo({center:[p.lo,p.la],zoom:p.far?10.5:15.5,duration:jump?0:700});document.querySelector(".mapbox").scrollIntoView({behavior:jump?"instant":"smooth",block:"start"});}
+const placeHash=()=>{const k=(/^#place=(\w+)$/.exec(location.hash)||[])[1];if(k&&Object.hasOwn(byK,k)){showPlace(k,true);return true;}};
+const ro=new ResizeObserver(draw);ro.observe(svg);renderList();
 
 function showRoute(keys,name){route=!!keys;if(keys)setFood(null);if(keys){dayKeys=keys;routeName=name;}
  sel=null;if(route){const far=dayKeys.some(k=>byK[k].far);view=far?"Y":view==="Y"?"C":view;markView();}
@@ -966,6 +969,9 @@ function showRoute(keys,name){route=!!keys;if(keys)setFood(null);if(keys){dayKey
 document.getElementById("pcount").addEventListener("click",e=>{if(e.target.closest(".back"))showRoute(null);});
 [key,document.getElementById("presets")].forEach(x=>x.addEventListener("click",e=>{if(route&&e.target.closest("button"))showRoute(null);}));
 renderTrip();
+{let moved=false;["wheel","touchstart","pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{moved=true;},{once:true,passive:true}));
+placeHash();startReal().then(()=>{if(!moved)placeHash();});addEventListener("load",()=>{if(!moved)placeHash();});}
+addEventListener("hashchange",placeHash);
 
 // Bienal and Week of Art Yucatán on one map. Stops with "to" drop out of a route after that day; a route with "to" goes too
 const AKIND=p=>p.cat===1||(p.also||[]).includes(1)?"B":p.cat===2||(p.also||[]).includes(2)?"W":"O";

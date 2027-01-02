@@ -64,6 +64,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .view button{border:0;border-radius:999px;padding:6px 12px;min-height:36px;background:transparent;font-size:14px;color:var(--mtext)}
 .view button[aria-pressed=true]{background:var(--mtext);color:#151a24}
 .kgh{margin:14px 0 8px;font:700 12px/1 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.find{position:relative;max-width:560px;margin:20px 0 20px;scroll-margin-top:76px}.find label{font-weight:700;display:block;margin:0 0 6px}.find input{font:inherit;font-size:17px;width:100%;box-sizing:border-box;min-height:50px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.find ul{position:absolute;left:0;right:0;top:100%;z-index:10;margin:6px 0 0;padding:0;list-style:none;max-height:min(380px,52vh);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22)}.find ul[hidden]{display:none}
+.find li+li{border-top:1px solid var(--line)}.find li button{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:48px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.find li button:hover,.find li button:focus-visible{background:var(--soft)}.find li .sw{flex:none;margin-top:1px}.find li b{display:block;line-height:1.3}.find li small{display:block;font-size:13.5px;line-height:1.35;color:var(--mute)}.find li p{margin:0;padding:14px;font-size:15px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:14px}
 .presets span{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:2px}
 .presets button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:36px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
@@ -215,6 +218,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="wrap">
   <h2 id="placesh">Everything on One Map</h2>
   <p class="lede" style="margin:10px 0 0">Galleries, restaurants, bars, museums, out-of-town day trips and more. Each category has a number and a color: tap a color to show or hide it, and tap + to add a place to your trip. Beyond Mérida takes you out to the coast, the ruins, the haciendas and cenotes.</p>
+  <div class="find" id="find"><label for="findq">Find a place</label><input id="findq" type="search" placeholder="Pizza, Oliva, Santa Ana…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><ul id="findr" hidden></ul><span id="finds" class="vh" role="status"></span></div>
   <div class="presets" id="presets"><span>Showing</span><button data-p="ess" aria-pressed="true">The Top 10</button><button data-p="all" aria-pressed="false">Everything</button><button data-p="none" aria-pressed="false">Clear</button><em>Tap any color to add or hide it.</em></div>
   <div id="key"></div>
   <div class="presets foods" id="foods" role="group" aria-label="Restaurants by type of food"></div>
@@ -972,6 +976,31 @@ renderTrip();
 {let moved=false;["wheel","touchstart","pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{moved=true;},{once:true,passive:true}));
 placeHash();startReal().then(()=>{if(!moved)placeHash();});addEventListener("load",()=>{if(!moved)placeHash();});}
 addEventListener("hashchange",placeHash);
+// search: every word typed has to start a word in the name, category, type, address, nearby park or text; accents and capitals don't matter
+{const fold=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f'’]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const KW={4:"gallery galeria arte",3:"museum museo",6:"restaurant restaurante food comida",16:"coffee cafe bakery panaderia",8:"bar cantina drinks",23:"theater teatro cinema cine movies music musica",7:"shop store tienda compras",10:"hotel"},KT={"Japanese":"sushi","Seafood":"mariscos fish","Italian & Pizza":"pasta","Crafts":"souvenirs artesanias"},KP={plazagrande:"cathedral catedral zocalo"};
+const NEAR=["santaana","santalucia","plazagrande","mejorada","msantiago","sansebastian","ermita"].map(k=>byK[k]).filter(Boolean),NN={msantiago:"Santiago",sansebastian:"San Sebastián",mejorada:"La Mejorada",santaana:"Santa Ana",santalucia:"Santa Lucía",plazagrande:"Plaza Grande",ermita:"La Ermita"};
+const nearOf=p=>{if(!p.la||p.far)return"";const m=NEAR.map(q=>[km(p,q),NN[q.k]]).sort((a,b)=>a[0]-b[0])[0];return m&&m[0]<.5?m[1]:"";};
+const IDX=[...P,...offList].map(p=>{const c=[p.cat,...(p.also||[])],t=foodsOf(p),n=nearOf(p);return{p,t,n,f:[p.n,[...c.map(i=>catOf(i).name+" "+(KW[i]||"")),...t.map(x=>x+" "+(KT[x]||""))].join(" ")+" "+(KP[p.k]||""),p.a+" "+n,[p.r,p.h,p.sh,...(FRIENDS[p.k]||[]).map(x=>x.t)].join(" ")].map(x=>" "+fold(x))};});
+const SKIP=/^(a|an|the|in|on|at|of|for|near|to|de|del|la|el|los|las|en|y|and|cerca)$/;
+const q=document.getElementById("findq"),ul=document.getElementById("findr"),st=document.getElementById("finds");let hits=[];
+const find=v=>{const all=fold(v);let w=all.split(" ").filter(x=>x&&!SKIP.test(x));if(!w.length)w=all.split(" ").filter(Boolean);if(!w.length)return[];
+ const alt=w.map(x=>x.length>4&&/s$/.test(x)?[x,x.slice(0,-1)]:[x]),out=[];
+ IDX.forEach(o=>{let r=0;for(const a of alt){const i=o.f.findIndex(f=>a.some(x=>f.includes(" "+x)));if(i<0)return;r=Math.max(r,i);}
+  out.push([o.f[0].startsWith(" "+all)?-2:o.f[0].includes(" "+all)?-1:r,o]);});
+ return out.sort((a,b)=>a[0]-b[0]||a[1].p.n.localeCompare(b[1].p.n)).map(x=>x[1]);};
+const show=()=>{const v=q.value.trim();hits=v.length>1?find(v):[];ul.hidden=v.length<2;ul.scrollTop=0;
+ ul.innerHTML=hits.length?hits.map((o,i)=>{const c=catOf(o.p.cat);return`<li><button type="button" data-i="${i}"><span class="sw" style="background:${c.c};${c.dark?"color:#151515":""}">${c.l}</span><span><b>${esc(o.p.n)}</b><small>${esc([o.t.join(", ")||c.name,o.p.a].filter(Boolean).join(" · "))}</small></span></button></li>`;}).join(""):`<li><p>Nothing found. Try a name, a kind of food or a neighborhood.</p></li>`;
+ st.textContent=v.length<2?"":hits.length+" "+(hits.length===1?"place found":"places found");};
+const go=o=>{if(!o)return;q.blur();ul.hidden=true;const p=o.p;if(!offList.includes(p))return showPlace(p.k);
+ if(route)showRoute(null);setFood(null);on.add(p.cat);const kb=key.querySelector(`button[data-c="${p.cat}"]`);kb&&kb.setAttribute("aria-pressed","true");presetState();if(view==="Y")setView("A");else refresh();
+ const li=[...document.querySelectorAll("#plist li.off")].find(x=>x.querySelector("b").textContent===p.n);if(li){const ol=document.getElementById("plist");ol.scrollTop=li.offsetTop-ol.offsetTop-8;li.scrollIntoView({behavior:"smooth",block:"center"});}};
+q.addEventListener("input",show);q.addEventListener("focus",()=>{show();if(innerWidth<900)setTimeout(()=>document.activeElement===q&&document.getElementById("find").scrollIntoView({behavior:"smooth",block:"start"}),250);});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go(hits[0]);}else if(e.key==="Escape")ul.hidden=true;else if(e.key==="ArrowDown"){const b=ul.querySelector("button");if(b){e.preventDefault();b.focus();}}});
+ul.addEventListener("keydown",e=>{const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(e.key==="Escape"){q.focus();ul.hidden=true;}if(!d)return;e.preventDefault();const b=[...ul.querySelectorAll("button")],n=b[b.indexOf(document.activeElement)+d];(n||(d<0?q:null))?.focus();});
+ul.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)go(hits[b.dataset.i]);});
+document.addEventListener("click",e=>{if(!e.target.closest("#find"))ul.hidden=true;});
+document.getElementById("find").addEventListener("focusout",e=>{if(e.relatedTarget&&!e.relatedTarget.closest("#find"))ul.hidden=true;});}
 
 // Bienal and Week of Art Yucatán on one map. Stops with "to" drop out of a route after that day; a route with "to" goes too
 const AKIND=p=>p.cat===1||(p.also||[]).includes(1)?"B":p.cat===2||(p.also||[]).includes(2)?"W":"O";
